@@ -1,0 +1,96 @@
+================================================================================
+                    CERBERUS DEFENSE SUITE - PROJECT DETAILS
+================================================================================
+
+PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+The Cerberus Defense Suite is a comprehensive, modular desktop cybersecurity application built using Python. It serves as a centralized, user-friendly dashboard that integrates various security and utility tools. The project aims to provide local system hardening, automated threat detection, and file security through an intuitive Graphical User Interface (GUI). 
+
+The suite is divided into three main operational umbrellas:
+1. THE VAULT: Focused on local file security and automated organization.
+2. THE DETECTOR: Focused on AI-driven threat analysis (Phishing and Malicious Links).
+3. THE WATCHDOG: Focused on local system network monitoring and port vulnerability scanning.
+
+TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+- Frontend / GUI: Tkinter (Custom styled with Canvas overlays)
+- UI Assets: Pillow (PIL) for image and background manipulation
+- Backend Logic: Complete Python 3 environment
+- Database: SQLite3 (Serverless local database for authentication logs)
+- Machine Learning: Scikit-Learn (Random Forest Classifier for NLP tasks)
+- Core Libraries: 
+    - cryptography (AES-256 Encryption)
+    - psutil (System process and port mapping)
+    - scapy (Active network ARP sweeping)
+    - ctypes (Windows Biometric Framework integration)
+    - threading & concurrent.futures (Asynchronous task execution)
+
+MACHINE LEARNING CONTEXT
+--------------------------------------------------------------------------------
+Both AI modules (Phishing Detector and Malicious Link Analyzer) utilize Natural Language Processing (NLP). 
+- Algorithm: Random Forest Classifier.
+- Feature Extraction: The text/URLs are vectorized using TF-IDF (Term Frequency-Inverse Document Frequency) or Count Vectorizers to convert human language into numerical matrices.
+- The pre-trained vectorizers and Random Forest models are serialized and loaded directly into the application via Python's `pickle` library, allowing for rapid, offline inference.
+
+
+================================================================================
+                      MODULE-BY-MODULE BREAKDOWN
+================================================================================
+
+1. MAIN DASHBOARD (main_dashboard.py)
+--------------------------------------------------------------------------------
+- What it does: Acts as the central hub and entry point for the suite. It routes users to the three main sub-menus (Vault, Detector, Watchdog).
+- How it works: Built with Tkinter. It uses `subprocess.Popen` to launch the individual module scripts dynamically so they run independently of the main dashboard thread.
+- Key Modules Used: tkinter, subprocess, PIL (ImageTk)
+
+
+2. SECURITY GATEWAY & SETUP (login.py, setup.py, db_helper.py, fingerprint_scanner.py)
+--------------------------------------------------------------------------------
+- What it does: Handles administrative registration and Multi-Factor Authentication (MFA) to restrict access to the dashboard.
+- How it works: 
+    - `setup.py` initializes a local SQLite database (`cerberus.db`) and registers an admin, hashing the password.
+    - `login.py` implements MFA. Step 1 compares the entered password hash against the stored hash. Step 2 requires biometric verification.
+    - `fingerprint_scanner.py` utilizes `ctypes.windll.winbio` to talk directly to the Windows Biometric API, waiting for physical fingerprint sensor input.
+- Key Modules Used: sqlite3, hashlib (SHA-256), ctypes (winbio), threading
+
+
+3. THE VAULT: FILE ENCRYPTOR (file_encryptor.py)
+--------------------------------------------------------------------------------
+- What it does: Secures sensitive files using military-grade encryption.
+- How it works: Utilizes the `cryptography` library. When a file is selected, it prompts for a passphrase. It uses PBKDF2HMAC with SHA-256 and 100,000 iterations (and a 16-byte random salt) to derive a mathematically secure 32-byte key from the human passphrase. It then uses AES-256 (via the Fernet spec) to encrypt the file contents, saves it as a `.enc` file in the "SecureAI_Vault" folder, and safely purges the original file.
+- Key Modules Used: cryptography.fernet, cryptography.hazmat.primitives.kdf.pbkdf2, base64, os
+
+
+4. THE VAULT: FILE ORGANIZER (file_organizer.py)
+--------------------------------------------------------------------------------
+- What it does: Cleans up cluttered directories by intelligently sorting files.
+- How it works: Prompts the user to select a target directory. It iterates through all files, checks their file extensions against a hardcoded dictionary map (e.g., .mp4 -> Videos, .pdf -> Files), creates the necessary sub-directories, and uses `shutil.move` to relocate the files.
+- Key Modules Used: os, shutil, tkinter.filedialog
+
+
+5. THE DETECTOR: PHISHING EMAIL DETECTOR (phishing_detector.py)
+--------------------------------------------------------------------------------
+- What it does: Scans email content to determine if it is a phishing attempt.
+- How it works: The user pastes email text into the UI. The string is passed to `vectorizer.transform()` to convert it to a numerical array. This array is fed into `model.predict()` (The Random Forest Classifier). If the model returns a positive match for phishing patterns, it alerts the user and updates the UI status. The inference is run on a background thread to keep the UI responsive.
+- Key Modules Used: pickle, threading, tkinter
+
+
+6. THE DETECTOR: MALICIOUS LINK DETECTOR (link_analyzer.py)
+--------------------------------------------------------------------------------
+- What it does: Evaluates URLs to identify potential malware distribution or phishing domains.
+- How it works: Functionally identical to the Phishing Detector but uses a different Random Forest model (`link_model.pkl`) and vectorizer trained specifically on URL lexographics (e.g., recognizing abnormal domain lengths, excessive subdomains, or obfuscated characters).
+- Key Modules Used: pickle, threading
+
+
+7. THE WATCHDOG: WI-FI INTRUDER (wifi_intruder.py)
+--------------------------------------------------------------------------------
+- What it does: Scans the local network to find unauthorized devices connected to the Wi-Fi.
+- How it works: Performs an active ARP (Address Resolution Protocol) ping sweep using `scapy` to force devices to reveal their MAC addresses. If scapy fails, it falls back to parsing the OS command `arp -a`. It checks the discovered MAC addresses against a python dictionary of "Trusted Devices". If a MAC address is not recognized and isn't a broadcast/multicast address, it alerts the user of an intruder.
+- Key Modules Used: scapy.all, subprocess, socket, re (Regex)
+
+
+8. THE WATCHDOG: PORT SCANNER (port_scanner.py)
+--------------------------------------------------------------------------------
+- What it does: Scans the local system (127.0.0.1) for exposed vulnerable ports and identifies the exact application keeping them open.
+- How it works: Uses the `socket` module to attempt TCP connections on ports 1 through 65,535. To make this fast, it utilizes `concurrent.futures.ThreadPoolExecutor` to run 200 connection threads simultaneously. If a port is open, it uses `psutil.net_connections()` to map that specific port to a Process ID (PID) and the process name, allowing the user to precisely track down the vulnerability.
+- Key Modules Used: socket, concurrent.futures, psutil, threading

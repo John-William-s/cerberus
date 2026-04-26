@@ -1,0 +1,5 @@
+cryptography
+Pillow
+scapy
+psutil
+scikit-learn

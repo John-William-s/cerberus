@@ -1,0 +1,74 @@
+================================================================================
+                    CERBERUS DEFENSE SUITE - MODULE DETAILS
+================================================================================
+This document provides an in-depth, technical explanation of the core modules 
+within the Cerberus Defense Suite. Use this deep-dive to explain the exact 
+"under-the-hood" workings of your code during your TCS Digital/Prime interview.
+================================================================================
+
+1. THE ENCRYPTOR (file_encryptor.py)
+--------------------------------------------------------------------------------
+Purpose: Provides military-grade AES-256 encryption to secure sensitive user files.
+
+How it works in detail:
+- Cryptographic Standard: It uses the `cryptography.fernet` module, which implements AES in CBC mode with a 128-bit initialization vector (IV) and PKCS7 padding.
+- Key Derivation: Human passwords are not cryptographically secure 256-bit keys. When a user enters a passphrase, the module generates a random 16-byte cryptographic "Salt".
+- It then uses PBKDF2HMAC (Password-Based Key Derivation Function 2) bound with the SHA-256 hashing algorithm, running 100,000 iterations. This mathematically stretches the human passphrase and the salt into a highly secure, unguessable 32-byte (256-bit) key.
+- Encryption Process: The target file is read in binary mode. The derived key encrypts the data.
+- Storage: The script prepends the 16-byte salt to the encrypted data (required for future decryption) and saves the new file with a `.enc` extension inside the `SecureAI_Vault` directory.
+- Security Measure: Crucially, `os.remove()` is called immediately after successful encryption to purge the original, unencrypted file from the hard drive.
+
+
+2. THE ORGANIZER (file_organizer.py)
+--------------------------------------------------------------------------------
+Purpose: An intelligent utility designed to instantly clean and categorize cluttered directories (like the Downloads folder).
+
+How it works in detail:
+- Mapping: The script utilizes a hardcoded dictionary map (`EXT_MAP`) that binds specific file extensions to target categories (e.g., .mp3, .wav -> "MUSIC"; .pdf, .docx -> "FILES").
+- Execution: Once a target directory is selected via `tkinter.filedialog`, the script checks if the categorical sub-folders exist. If not, it creates them using `os.makedirs()`.
+- Routing: It loops through every file in the selected directory, using `os.path.splitext()` to extract the file extension. 
+- It matches the extension to the dictionary map and determines the correct destination folder.
+- Movement: Finally, it uses `shutil.move()` to physically relocate the file to its new categorized home, logging each successful move to the UI terminal.
+
+
+3. PHISHING EMAIL DETECTOR (phishing_detector.py)
+--------------------------------------------------------------------------------
+Purpose: Uses Natural Language Processing (NLP) to scan email contents and flag potential phishing attempts or spam.
+
+How it works in detail:
+- AI Integration: Instead of relying on a simple blacklist of spam words, it uses a pre-trained Random Forest Classifier. The model (`model.pkl`) and its associated vectorizer (`vectorizer.pkl`) are loaded into memory using Python's `pickle` library.
+- Data Transformation: When the user pastes email text, the text is passed to `vectorizer.transform()`. This step is crucial; it converts human text into a mathematical matrix (likely using TF-IDF or Count Vectorization), mapping the frequency and importance of specific words.
+- Inference: The mathematical matrix is fed into the Random Forest `model.predict()` function. The Random Forest algorithm aggregates the "votes" of hundreds of decision trees to classify the text as either "Safe" or "Phishing".
+- Concurrency: To prevent the Tkinter GUI from freezing while the AI model processes the text, the inference is wrapped in a background `threading.Thread()`. 
+
+
+4. MALICIOUS LINK ANALYZER (link_analyzer.py)
+--------------------------------------------------------------------------------
+Purpose: Evaluates URLs to identify malware distribution, defacement, or phishing domains.
+
+How it works in detail:
+- AI Integration: Functionally identical architecture to the Phishing Detector, but it loads a distinctly different Random Forest Model (`link_model.pkl`) and Vectorizer (`link_vectorizer.pkl`).
+- Training Context: This specific model was trained on URL lexographics rather than sentence structures. It looks for mathematical anomalies in the URL string itself—such as abnormal sub-domain lengths, excessive hyphenation, lack of HTTPS, or obfuscated characters common in malicious URLs.
+- The user inputs a URL, the vectorizer transforms the string structure into numerical features, and the Random Forest predicts if the link is "Benign" or a threat.
+
+
+5. PORT SCANNER (port_scanner.py) [Part of The Watchdog]
+--------------------------------------------------------------------------------
+Purpose: Scans the local system (127.0.0.1) for exposed vulnerabilities and open backdoors.
+
+How it works in detail:
+- Multithreaded Scanning: Scanning all 65,535 TCP ports sequentially would take hours. To achieve high performance, the module uses `concurrent.futures.ThreadPoolExecutor(max_workers=200)`. This allows 200 concurrent threads to aggressively ping the ports using Python's `socket` library with a very short timeout.
+- Forensics Mapping: This is the most impressive part of the module. Simply knowing Port 3389 is open isn't enough. If a port is found open, the module uses the `psutil.net_connections()` library to cross-reference the active network connections on the operating system.
+- It finds the exact Process ID (PID) attached to the open port. It then looks up the name of the application (e.g., "svchost.exe" or a malicious backdoor) that is keeping the port open.
+- Threat Mitigation: If a port matches a known risky port dictionary (like FTP 21, Telnet 23, SMB 445), it flags it in red. The module includes a built-in guide explaining how to use Windows PowerShell or Task Manager to terminate the malicious PID.
+
+
+6. WI-FI INTRUDER ALERT (wifi_intruder.py) [Part of The Watchdog]
+--------------------------------------------------------------------------------
+Purpose: Sweeps the local subnet to detect unauthorized physical devices connected to the router.
+
+How it works in detail:
+- ARP Sweeping: It relies on the Address Resolution Protocol (ARP). It attempts an active ping sweep using the `scapy.arping()` method to broadcast to the subnet. This forces all physical devices on the network to respond with their MAC address and IP.
+- OS Fallback: Not all systems have the Npcap drivers required for Scapy. If Scapy fails, the module gracefully falls back to executing the native OS command `arp -a` via the `subprocess` module, parsing the output using Regular Expressions (RegEx) to extract IP and MAC addresses.
+- Smart Filtering: To avoid false alarms, the script automatically ignores Broadcast addresses (.255) and Multicast networking overhead blocks (224.x.x.x / 239.x.x.x).
+- Authorization Check: It compares every discovered MAC address against a hardcoded Python dictionary of "Trusted Devices" (e.g., your personal phone and laptop). If a MAC address is not recognized, it alerts the user of a physical network intruder. It also allows the user to right-click an unknown device in the GUI to dynamically add it to the Trusted list.

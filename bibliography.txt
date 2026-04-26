@@ -1,0 +1,21 @@
+================================================================================
+                           CHAPTER 9: BIBLIOGRAPHY
+================================================================================
+
+[1] "FortiCrypt: Bridging Security and Usability in AES-256 File Encryption with PBKDF2-Enhanced Key Management," ResearchGate / IEEE Style context, May 2025. 
+    (Reference utilized for the AES-256 CBC architecture and PBKDF2HMAC key stretching methodologies in the Vault File Encryptor).
+
+[2] "Optimization of PBKDF2 using HMAC-SHA2 and HMAC-LSH Families in CPU Environment," Research Trends, 2024-2025.
+    (Reference utilized for the derivation and security benchmarking of a 32-byte hash in local CPU execution environments).
+
+[3] "PhishGuard: Leveraging NLP and Machine Learning for Email Phishing Detection," IEEE Xplore, March 2025.
+    (Reference utilized for Natural Language Processing (NLP) integration and Text Vectorization techniques in the Phishing Email Detector).
+
+[4] "Dual-Path Phishing Detection: Integrating Transformer-Based NLP with Structural URL Analysis," arXiv / Research Findings, September 2025.
+    (Reference utilized for lexographical URL structural analysis and mathematical anomaly detection within the Malicious Link Analyzer).
+
+[5] "BCAST IDS: A Novel Network Intrusion Detection System for Broadcast Networks," IEEE Xplore, July 2025.
+    (Reference utilized for Active Address Resolution Protocol (ARP) ping sweeping and local broadcasting in the Wi-Fi Intruder Alert system).
+
+[6] "Detection of Port and Network Scan Using Time Independent Feature Set," IEEE Transactions, January 2025.
+    (Reference utilized for high-concurrency TCP port pinging and vulnerability enumeration implemented within the Watchdog Port Scanner).
